@@ -1,8 +1,8 @@
 # Jasna-LTX 资源库 (1:1 独立复刻与自动同步版)
 
 > 本副本补齐了上游仓库当前缺失的 `scripts/sync.js` 和 `.github/workflows/sync.yml`。
-> 定时任务每 6 小时检查一次上游 GitHub 仓库的 `data/movies.json`，只在数据变化时提交。
-> 同步速度取决于上游作者何时更新该文件；它不会独立抓取其他网站。
+> 定时任务每 6 小时检查一次上游 GitHub 仓库的站点文件（`index.html`、`js/app.js`、`css/style.css`、`robots.txt`）和 `data/movies.json`，只在校验通过且内容变化时提交。
+> 同步速度取决于上游作者何时更新这些文件；它不会独立抓取其他网站。
 > 发布到自己的 GitHub 仓库后，需在仓库的 Actions 页面启用工作流，并允许 GitHub Actions 写入仓库内容。
 
 本工程是针对 `Jasna-LTX 资源库` 的 1:1 完整技术复刻，具备**零维护、全自动定时同步、纯前端极速响应、暗黑设计系统与下载器直接联动**的能力。
