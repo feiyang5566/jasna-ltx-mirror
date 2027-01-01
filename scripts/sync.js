@@ -2,8 +2,7 @@ import { readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const destination = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const api = 'https://api.github.com/repos/qun950303/jasna-ltx';
-const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'jasna-ltx-sync' };
+const rawBase = 'https://raw.githubusercontent.com/qun950303/jasna-ltx/main/';
 const timeout = () => AbortSignal.timeout(60000);
 
 const files = [
@@ -56,18 +55,12 @@ const files = [
 ];
 
 async function fetchUpstream(path) {
-  const metadataResponse = await fetch(`${api}/contents/${path}`, { headers, signal: timeout() });
-  if (!metadataResponse.ok) throw new Error(`Upstream lookup failed for ${path}: HTTP ${metadataResponse.status}`);
-  const metadata = await metadataResponse.json();
-  if (!/^[0-9a-f]{40}$/.test(metadata.sha ?? '')) throw new Error(`Invalid upstream SHA for ${path}`);
-
-  const blobResponse = await fetch(`${api}/git/blobs/${metadata.sha}`, { headers, signal: timeout() });
-  if (!blobResponse.ok) throw new Error(`Upstream download failed for ${path}: HTTP ${blobResponse.status}`);
-  const blob = await blobResponse.json();
-  if (blob.encoding !== 'base64' || typeof blob.content !== 'string') {
-    throw new Error(`Unexpected upstream blob encoding for ${path}`);
+  const response = await fetch(`${rawBase}${path}`, { signal: timeout() });
+  if (!response.ok) {
+    const body = (await response.text().catch(() => '')).slice(0, 200);
+    throw new Error(`Upstream download failed for ${path}: HTTP ${response.status} ${body}`.trim());
   }
-  return Buffer.from(blob.content, 'base64').toString('utf8');
+  return response.text();
 }
 
 const changed = [];
